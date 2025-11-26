@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import "@/App.css";
 import axios from "axios";
-import { Activity, Heart, Droplets, Thermometer, Wind, Gauge, Plus, UserPlus, RefreshCw } from "lucide-react";
+import { Activity, Heart, Droplets, Thermometer, Wind, Gauge, Plus, UserPlus, RefreshCw, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+import ICUMonitor from "@/components/ICUMonitor";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -19,6 +20,7 @@ function App() {
   const [occupiedBeds, setOccupiedBeds] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isAddPatientOpen, setIsAddPatientOpen] = useState(false);
+  const [viewMode, setViewMode] = useState("dashboard"); // "dashboard" or "icu"
   const [newPatient, setNewPatient] = useState({
     bed_id: "",
     patient_name: "",
@@ -133,6 +135,11 @@ function App() {
     return "normal";
   };
 
+  // If ICU Monitor mode and patient selected, show ICU Monitor
+  if (viewMode === "icu" && patientData) {
+    return <ICUMonitor patientData={patientData} />;
+  }
+
   return (
     <div className="app-container">
       {/* Header */}
@@ -146,6 +153,17 @@ function App() {
             </div>
           </div>
           <div className="header-actions">
+            {patientData && (
+              <Button 
+                onClick={() => setViewMode(viewMode === "dashboard" ? "icu" : "dashboard")} 
+                variant="outline" 
+                size="sm"
+                data-testid="toggle-view-button"
+              >
+                <Monitor size={16} />
+                {viewMode === "dashboard" ? "ICU Monitor" : "Dashboard"}
+              </Button>
+            )}
             <Button onClick={handleRefresh} variant="outline" size="sm" data-testid="refresh-button">
               <RefreshCw size={16} />
               Refresh

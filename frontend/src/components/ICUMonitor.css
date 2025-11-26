@@ -1,0 +1,440 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&family=Roboto+Mono:wght@400;500;600;700&display=swap');
+
+.icu-monitor-container {
+  background: #000000;
+  min-height: 100vh;
+  padding: 0;
+  font-family: 'Roboto Mono', monospace;
+  color: #00ff41;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.icu-monitor-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 255, 65, 0.03) 0px,
+      rgba(0, 255, 65, 0.03) 1px,
+      transparent 1px,
+      transparent 2px
+    );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Header Bar */
+.icu-header {
+  background: linear-gradient(180deg, #001a0f 0%, #000000 100%);
+  border-bottom: 2px solid #00ff41;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+  position: relative;
+  z-index: 10;
+}
+
+.icu-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pulse-indicator {
+  color: #00ff41;
+  animation: pulse-glow 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px #00ff41);
+  }
+  50% {
+    opacity: 0.6;
+    filter: drop-shadow(0 0 8px #00ff41);
+  }
+}
+
+.monitoring-status {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-shadow: 0 0 10px rgba(0, 255, 65, 0.8);
+}
+
+.icu-header-center {
+  flex: 1;
+  text-align: center;
+}
+
+.patient-id {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 15px rgba(0, 255, 65, 0.9);
+}
+
+.icu-time {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+/* Vitals Grid */
+.icu-vitals-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  padding: 2rem;
+  position: relative;
+  z-index: 5;
+}
+
+.icu-vital-panel {
+  background: linear-gradient(135deg, #001a0f 0%, #000a05 100%);
+  border: 2px solid #00ff41;
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  position: relative;
+  box-shadow: 
+    0 0 20px rgba(0, 255, 65, 0.2),
+    inset 0 0 30px rgba(0, 255, 65, 0.05);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.icu-vital-panel::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(45deg, #00ff41, transparent, #00ff41);
+  border-radius: 12px;
+  opacity: 0;
+  z-index: -1;
+  animation: border-glow 3s linear infinite;
+}
+
+@keyframes border-glow {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.6; }
+}
+
+.icu-vital-panel.abnormal {
+  border-color: #ff4141;
+  box-shadow: 
+    0 0 25px rgba(255, 65, 65, 0.4),
+    inset 0 0 30px rgba(255, 65, 65, 0.1);
+  animation: alert-blink 1s ease-in-out infinite;
+}
+
+.icu-vital-panel.abnormal .vital-label,
+.icu-vital-panel.abnormal .vital-value-large,
+.icu-vital-panel.abnormal .vital-unit {
+  color: #ff4141;
+  text-shadow: 0 0 10px rgba(255, 65, 65, 0.8);
+}
+
+@keyframes alert-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+}
+
+.vital-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  opacity: 0.9;
+  text-shadow: 0 0 8px rgba(0, 255, 65, 0.6);
+}
+
+.vital-value-large {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 3.5rem;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 0 20px rgba(0, 255, 65, 1);
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.vital-unit {
+  font-size: 1.25rem;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.vital-timestamp {
+  font-size: 0.7rem;
+  opacity: 0.6;
+  text-align: right;
+  margin-top: auto;
+}
+
+/* ECG Waveform */
+.ecg-waveform {
+  width: 100%;
+  height: 80px;
+  margin: 0.5rem 0;
+  filter: drop-shadow(0 0 8px rgba(0, 255, 65, 0.6));
+}
+
+.ecg-line {
+  animation: ecg-scan 2s linear infinite;
+}
+
+@keyframes ecg-scan {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -400; }
+}
+
+/* Breath Waveform */
+.breath-waveform {
+  width: 100%;
+  height: 80px;
+  margin: 0.5rem 0;
+  filter: drop-shadow(0 0 6px rgba(0, 255, 65, 0.5));
+}
+
+.breath-line {
+  animation: breath-flow 3s ease-in-out infinite;
+}
+
+@keyframes breath-flow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* SpO2 Saturation Bar */
+.spo2-bar-container {
+  margin: 1rem 0;
+}
+
+.spo2-bar-bg {
+  width: 100%;
+  height: 30px;
+  background: rgba(0, 255, 65, 0.1);
+  border: 1px solid #00ff41;
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.spo2-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00ff41 0%, #00ff9f 100%);
+  position: relative;
+  transition: width 0.5s ease;
+  box-shadow: 0 0 15px rgba(0, 255, 65, 0.8);
+}
+
+.spo2-bar-glow {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 30px;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5));
+  animation: bar-shine 2s ease-in-out infinite;
+}
+
+@keyframes bar-shine {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.8; }
+}
+
+.spo2-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+  font-size: 0.65rem;
+  opacity: 0.6;
+}
+
+/* Blood Pressure Display */
+.bp-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.bp-sys, .bp-dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.bp-label {
+  font-size: 0.7rem;
+  opacity: 0.7;
+  letter-spacing: 0.1em;
+}
+
+.bp-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 900;
+  text-shadow: 0 0 15px rgba(0, 255, 65, 1);
+}
+
+.bp-separator {
+  font-size: 3rem;
+  font-weight: 300;
+  opacity: 0.5;
+  margin: 0 0.5rem;
+}
+
+.bp-unit {
+  text-align: center;
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+
+/* Info Bar */
+.icu-info-bar {
+  background: linear-gradient(180deg, #000000 0%, #001a0f 100%);
+  border-top: 1px solid rgba(0, 255, 65, 0.3);
+  border-bottom: 1px solid rgba(0, 255, 65, 0.3);
+  padding: 0.75rem 2rem;
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  position: relative;
+  z-index: 10;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.info-label {
+  font-weight: 600;
+  opacity: 0.7;
+  letter-spacing: 0.05em;
+}
+
+.info-value {
+  font-weight: 500;
+  text-shadow: 0 0 8px rgba(0, 255, 65, 0.6);
+}
+
+/* Footer Status Bar */
+.icu-footer {
+  background: linear-gradient(180deg, #001a0f 0%, #000000 100%);
+  border-top: 2px solid #00ff41;
+  padding: 0.75rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  font-size: 0.75rem;
+  box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+  position: relative;
+  z-index: 10;
+}
+
+.footer-status,
+.footer-location,
+.footer-device {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wifi-icon {
+  animation: wifi-pulse 2s ease-in-out infinite;
+}
+
+@keyframes wifi-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.footer-separator {
+  opacity: 0.4;
+}
+
+/* Responsive Design */
+@media (max-width: 1400px) {
+  .icu-vitals-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .icu-vitals-grid {
+    grid-template-columns: 1fr;
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  .icu-header {
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  .patient-id {
+    font-size: 1rem;
+  }
+
+  .vital-value-large {
+    font-size: 2.5rem;
+  }
+
+  .bp-value {
+    font-size: 2rem;
+  }
+
+  .icu-footer {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.65rem;
+    padding: 0.75rem 1rem;
+  }
+}
+
+/* Scanline Effect */
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+.icu-monitor-container::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(to bottom, transparent, rgba(0, 255, 65, 0.5), transparent);
+  animation: scanline 8s linear infinite;
+  pointer-events: none;
+  z-index: 100;
+}
