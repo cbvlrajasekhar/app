@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import "@/App.css";
 import axios from "axios";
-import { Activity, Heart, Droplets, Thermometer, Wind, Gauge, Plus, UserPlus, RefreshCw, Monitor } from "lucide-react";
+import { Activity, Heart, Droplets, Thermometer, Wind, Gauge, Plus, UserPlus, RefreshCw, Monitor, LayoutGrid, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import ICUMonitor from "@/components/ICUMonitor";
+import PatientTileView from "@/components/PatientTileView";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -17,10 +18,11 @@ const API = `${BACKEND_URL}/api`;
 function App() {
   const [selectedBed, setSelectedBed] = useState("");
   const [patientData, setPatientData] = useState(null);
+  const [allPatients, setAllPatients] = useState([]);
   const [occupiedBeds, setOccupiedBeds] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isAddPatientOpen, setIsAddPatientOpen] = useState(false);
-  const [viewMode, setViewMode] = useState("dashboard"); // "dashboard" or "icu"
+  const [viewMode, setViewMode] = useState("tiles"); // "dashboard", "tiles", or "icu"
   const [newPatient, setNewPatient] = useState({
     bed_id: "",
     patient_name: "",
@@ -39,8 +41,18 @@ function App() {
   });
 
   useEffect(() => {
+    fetchAllPatients();
     fetchOccupiedBeds();
   }, []);
+
+  const fetchAllPatients = async () => {
+    try {
+      const response = await axios.get(`${API}/patients`);
+      setAllPatients(response.data);
+    } catch (e) {
+      console.error("Error fetching all patients:", e);
+    }
+  };
 
   const fetchOccupiedBeds = async () => {
     try {
@@ -75,6 +87,13 @@ function App() {
     fetchPatientData(bedId);
   };
 
+  const handleTileClick = (patient) => {
+    setSelectedBed(patient.bed_id);
+    setPatientData(patient);
+    setViewMode("dashboard");
+    toast.success(`Viewing patient: ${patient.patient_name}`);
+  };
+
   const handleAddPatient = async () => {
     try {
       await axios.post(`${API}/patients`, {
@@ -83,6 +102,7 @@ function App() {
       });
       toast.success("Patient admitted successfully");
       setIsAddPatientOpen(false);
+      fetchAllPatients();
       fetchOccupiedBeds();
       if (newPatient.bed_id) {
         setSelectedBed(newPatient.bed_id);
@@ -114,7 +134,9 @@ function App() {
     if (selectedBed) {
       fetchPatientData(selectedBed);
     }
+    fetchAllPatients();
     fetchOccupiedBeds();
+    toast.success("Data refreshed");
   };
 
   const getVitalStatus = (vital, value) => {
@@ -140,6 +162,191 @@ function App() {
     return <ICUMonitor patientData={patientData} />;
   }
 
+  // If Tiles view mode, show all patients in tiles
+  if (viewMode === "tiles") {
+    return (
+      <div className="app-container">
+        {/* Header */}
+        <header className="header">
+          <div className="header-content">
+            <div className="header-left">
+              <Activity className="header-icon" size={32} />
+              <div>
+                <h1 className="header-title">EMR Studio</h1>
+                <p className="header-subtitle">All Patients Overview</p>
+              </div>
+            </div>
+            <div className="header-actions">
+              <Button 
+                onClick={() => setViewMode("dashboard")} 
+                variant="outline" 
+                size="sm"
+                data-testid="switch-to-dashboard-button"
+              >
+                <LayoutDashboard size={16} />
+                Single View
+              </Button>
+              <Button onClick={handleRefresh} variant="outline" size="sm" data-testid="refresh-button">
+                <RefreshCw size={16} />
+                Refresh
+              </Button>
+              <Dialog open={isAddPatientOpen} onOpenChange={setIsAddPatientOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm" data-testid="add-patient-button">
+                    <UserPlus size={16} />
+                    Admit Patient
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle>Admit New Patient</DialogTitle>
+                    <DialogDescription>Enter patient details and initial vitals</DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label>Bed ID</Label>
+                        <Input
+                          data-testid="bed-id-input"
+                          value={newPatient.bed_id}
+                          onChange={(e) => setNewPatient({...newPatient, bed_id: e.target.value})}
+                          placeholder="e.g., ICU-101"
+                        />
+                      </div>
+                      <div>
+                        <Label>Patient Name</Label>
+                        <Input
+                          data-testid="patient-name-input"
+                          value={newPatient.patient_name}
+                          onChange={(e) => setNewPatient({...newPatient, patient_name: e.target.value})}
+                          placeholder="Full name"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-4">
+                      <div>
+                        <Label>Age</Label>
+                        <Input
+                          data-testid="age-input"
+                          type="number"
+                          value={newPatient.age}
+                          onChange={(e) => setNewPatient({...newPatient, age: e.target.value})}
+                        />
+                      </div>
+                      <div>
+                        <Label>Gender</Label>
+                        <Select value={newPatient.gender} onValueChange={(val) => setNewPatient({...newPatient, gender: val})}>
+                          <SelectTrigger data-testid="gender-select">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Male">Male</SelectItem>
+                            <SelectItem value="Female">Female</SelectItem>
+                            <SelectItem value="Other">Other</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>Admission Date</Label>
+                        <Input
+                          data-testid="admission-date-input"
+                          type="date"
+                          value={newPatient.admission_date}
+                          onChange={(e) => setNewPatient({...newPatient, admission_date: e.target.value})}
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <Label>Diagnosis</Label>
+                      <Input
+                        data-testid="diagnosis-input"
+                        value={newPatient.diagnosis}
+                        onChange={(e) => setNewPatient({...newPatient, diagnosis: e.target.value})}
+                        placeholder="Primary diagnosis"
+                      />
+                    </div>
+                    <div className="pt-4">
+                      <h3 className="font-semibold mb-3">Initial Vitals</h3>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <Label>Heart Rate (bpm)</Label>
+                          <Input
+                            data-testid="heart-rate-input"
+                            type="number"
+                            value={newPatient.vitals.heart_rate}
+                            onChange={(e) => setNewPatient({...newPatient, vitals: {...newPatient.vitals, heart_rate: parseInt(e.target.value)}})}
+                          />
+                        </div>
+                        <div>
+                          <Label>O2 Saturation (%)</Label>
+                          <Input
+                            data-testid="o2-input"
+                            type="number"
+                            value={newPatient.vitals.oxygen_saturation}
+                            onChange={(e) => setNewPatient({...newPatient, vitals: {...newPatient.vitals, oxygen_saturation: parseInt(e.target.value)}})}
+                          />
+                        </div>
+                        <div>
+                          <Label>BP Systolic (mmHg)</Label>
+                          <Input
+                            data-testid="bp-systolic-input"
+                            type="number"
+                            value={newPatient.vitals.blood_pressure_systolic}
+                            onChange={(e) => setNewPatient({...newPatient, vitals: {...newPatient.vitals, blood_pressure_systolic: parseInt(e.target.value)}})}
+                          />
+                        </div>
+                        <div>
+                          <Label>BP Diastolic (mmHg)</Label>
+                          <Input
+                            data-testid="bp-diastolic-input"
+                            type="number"
+                            value={newPatient.vitals.blood_pressure_diastolic}
+                            onChange={(e) => setNewPatient({...newPatient, vitals: {...newPatient.vitals, blood_pressure_diastolic: parseInt(e.target.value)}})}
+                          />
+                        </div>
+                        <div>
+                          <Label>Temperature (°F)</Label>
+                          <Input
+                            data-testid="temperature-input"
+                            type="number"
+                            step="0.1"
+                            value={newPatient.vitals.temperature}
+                            onChange={(e) => setNewPatient({...newPatient, vitals: {...newPatient.vitals, temperature: parseFloat(e.target.value)}})}
+                          />
+                        </div>
+                        <div>
+                          <Label>Respiratory Rate (breaths/min)</Label>
+                          <Input
+                            data-testid="respiratory-rate-input"
+                            type="number"
+                            value={newPatient.vitals.respiratory_rate}
+                            onChange={(e) => setNewPatient({...newPatient, vitals: {...newPatient.vitals, respiratory_rate: parseInt(e.target.value)}})}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Button variant="outline" onClick={() => setIsAddPatientOpen(false)} data-testid="cancel-button">
+                      Cancel
+                    </Button>
+                    <Button onClick={handleAddPatient} data-testid="submit-patient-button">
+                      Admit Patient
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </div>
+        </header>
+
+        {/* Tiles View */}
+        <PatientTileView patients={allPatients} onTileClick={handleTileClick} />
+      </div>
+    );
+  }
+
+  // Dashboard view (original single patient view)
   return (
     <div className="app-container">
       {/* Header */}
@@ -153,6 +360,15 @@ function App() {
             </div>
           </div>
           <div className="header-actions">
+            <Button 
+              onClick={() => setViewMode("tiles")} 
+              variant="outline" 
+              size="sm"
+              data-testid="switch-to-tiles-button"
+            >
+              <LayoutGrid size={16} />
+              All Patients
+            </Button>
             {patientData && (
               <Button 
                 onClick={() => setViewMode(viewMode === "dashboard" ? "icu" : "dashboard")} 
